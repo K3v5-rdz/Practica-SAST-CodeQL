@@ -11,24 +11,17 @@ def obtener_usuario():
     conn = sqlite3.connect("usuarios.db")
     cursor = conn.cursor()
     # Concatenación insegura
-    
+    query = f"SELECT * FROM users WHERE username = '{username}'"
+    cursor.execute(query)
     return str(cursor.fetchall())
 
 # Vulnerabilidad 2: Command Injection (CWE-78)
 @app.route("/ping")
-def hacer_ping():query = "SELECT * FROM users WHERE username = ?"
-cursor.execute(query, (username,))
+def hacer_ping():
     ip = request.args.get("ip")
     # Uso inseguro de shell=True con entrada del usuario
-    import ipaddress
-
-ip = ipaddress.ip_address(ip)
-
-resultado = subprocess.check_output(
-    ["ping", "-c", "1", str(ip)],
-    shell=False
-)
+    resultado = subprocess.check_output(f"ping -c 1 {ip}", shell=True)
     return resultado
 
 if __name__ == "__main__":
-    app.run(debug=False)
+    app.run(debug=True)
